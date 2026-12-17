@@ -38,3 +38,12 @@ atlasforge pack manifest.json --width 512 --max-height 1024
 - Fill-rate report and JSON layout export for engine import.
 
 MIT licensed.
+
+## v0.2 — occupancy and overlap checks
+
+`--check-overlap` verifies the pack contains no overlapping rectangles and prints the
+atlas fill ratio (backed by `atlasforge.analysis.occupancy` / `find_overlaps`):
+
+```bash
+atlasforge pack sprites.json --width 128 --check-overlap
+```
