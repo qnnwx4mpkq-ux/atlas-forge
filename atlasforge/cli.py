@@ -8,7 +8,7 @@ from typing import Optional
 
 from .core import Rect, pack, render_report
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -28,6 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-o", "--output", help="write JSON layout to this file")
     p.add_argument("--max-height", type=int, default=None,
                    help="exit 1 if packed height exceeds this (for build gates)")
+    p.add_argument("--check-overlap", action="store_true",
+                   help="verify no sprites overlap and report occupancy (v0.2)")
     return parser
 
 
@@ -50,6 +52,13 @@ def main(argv: Optional[list] = None) -> int:
         print(json.dumps(layout, indent=2))
     else:
         print(render_report(items, used_w, used_h))
+    if args.check_overlap:
+        from .analysis import find_overlaps, occupancy
+        overlaps = find_overlaps(items)
+        stats = occupancy(items, used_w, used_h)
+        print(f"overlaps={len(overlaps)} fill_ratio={stats['fill_ratio']:.1%}")
+        if overlaps:
+            return 1
     if args.max_height is not None and used_h > args.max_height:
         return 1
     return 0
